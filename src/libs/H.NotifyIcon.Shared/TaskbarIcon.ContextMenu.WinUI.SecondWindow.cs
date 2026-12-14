@@ -167,7 +167,11 @@ public partial class TaskbarIcon
             return;
         }
 
+#if !HAS_UNO
+        ContextMenuAppWindow?.Show(activateWindow: false);
+#else
         ContextMenuWindow.Activate();
+#endif
         _ = WindowUtilities.HideWindow(ContextMenuWindowHandle.Value);
     }
 
