@@ -37,7 +37,8 @@ public static class HwndUtilities
                     SET_WINDOW_POS_FLAGS.SWP_NOMOVE |
                     SET_WINDOW_POS_FLAGS.SWP_NOSIZE |
                     SET_WINDOW_POS_FLAGS.SWP_NOZORDER |
-                    SET_WINDOW_POS_FLAGS.SWP_NOOWNERZORDER);
+                    SET_WINDOW_POS_FLAGS.SWP_NOOWNERZORDER |
+                    SET_WINDOW_POS_FLAGS.SWP_NOACTIVATE);
     }
     
     /// <summary>
