@@ -115,6 +115,9 @@ public partial class TaskbarIcon
         CloseSecondWindowContextMenu();
 
         ActualThemeChanged -= OnSecondWindowActualThemeChanged;
+#if !HAS_UNO
+        TrayIcon.Created -= OnSecondWindowTrayIconCreated;
+#endif
 
         if (ContextMenuFlyout is { } flyout)
         {
@@ -250,7 +253,7 @@ public partial class TaskbarIcon
 #if !HAS_UNO
         var id = Win32Interop.GetWindowIdFromWindow(handle);
         var appWindow = AppWindow.GetFromWindowId(id);
-        appWindow.IsShownInSwitchers = false;
+        TryHideContextMenuWindowFromSwitchers(appWindow);
 
         var presenter = (OverlappedPresenter)appWindow.Presenter;
         presenter.IsMaximizable = false;
@@ -280,10 +283,36 @@ public partial class TaskbarIcon
         ContextMenuWindowHandle = handle;
 #if !HAS_UNO
         ContextMenuAppWindow = appWindow;
+        TrayIcon.Created += OnSecondWindowTrayIconCreated;
 #endif
 
         EnsureSecondWindowContextMenuLoaded();
     }
+
+#if !HAS_UNO
+    private void OnSecondWindowTrayIconCreated(object? sender, EventArgs args)
+    {
+        if (ContextMenuAppWindow is { } appWindow)
+        {
+            TryHideContextMenuWindowFromSwitchers(appWindow);
+        }
+    }
+
+    private static void TryHideContextMenuWindowFromSwitchers(AppWindow appWindow)
+    {
+        try
+        {
+            if (appWindow.IsShownInSwitchers)
+            {
+                appWindow.IsShownInSwitchers = false;
+            }
+        }
+        catch (NotImplementedException)
+        {
+            // Explorer may not be ready. Retry when the tray icon is successfully registered.
+        }
+    }
+#endif
 
     private void OnSecondWindowActualThemeChanged(FrameworkElement sender, object args)
     {
